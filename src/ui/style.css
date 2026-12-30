@@ -1,0 +1,144 @@
+@font-face { font-family: Anybody; src: url(fonts/anybody.woff2); font-weight: 100 900; font-stretch: 50% 150%; }
+@font-face { font-family: Instrument; src: url(fonts/instrument-sans-ext.woff2); font-weight: 400 700; unicode-range: U+100-2AF, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: Instrument; src: url(fonts/instrument-sans.woff2); font-weight: 400 700; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F, U+20AC, U+2122; }
+
+@property --x { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+:root {
+  --ink: #1c1330;
+  --lilac: #c9b6ff;
+  --lilac-deep: #ae94f7;
+  --mint: #a6ebc4;
+  --mint-deep: #75d3a0;
+  --paper: #fff;
+  --knob: 34px;
+  /* 1 = fader at Spotify (Deezer is the wide source deck), 0 = the reverse */
+  --x: 1;
+  transition: --x .45s cubic-bezier(.3, 1.2, .4, 1);
+}
+:root.dragging { transition: none; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  font: 15px/1.45 Instrument, 'Segoe UI', sans-serif; color: var(--ink);
+  user-select: none; overflow: hidden;
+}
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* Decks */
+#decks { display: grid; grid-template-columns: calc(37% + var(--x) * 26%) minmax(0, 1fr); min-height: 0; }
+.deck { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 26px 32px 0; }
+.deezer { background: var(--lilac); --deep: var(--lilac-deep); --w: var(--x); }
+.spotify { background: var(--mint); --deep: var(--mint-deep); --w: calc(1 - var(--x)); }
+.deck header { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.deck h1 {
+  font: 800 56px/1 Anybody, sans-serif; letter-spacing: -.02em;
+  font-stretch: calc(62% + var(--w) * 78%);
+}
+.account { display: flex; gap: 12px; align-items: baseline; padding-bottom: 5px; min-width: 0; }
+.account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* Controls */
+.primary {
+  border: 0; background: var(--ink); color: var(--paper); border-radius: 10px;
+  padding: 14px 22px; font-weight: 600; font-size: 16px; cursor: pointer; align-self: flex-start;
+}
+.primary:hover { background: #34265a; }
+.primary:active { transform: translateY(1px); }
+.primary:disabled { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); opacity: .55; cursor: default; }
+.link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.link:hover { text-decoration-thickness: 2px; }
+.field { background: var(--paper); border: 0; border-radius: 8px; padding: 9px 12px; min-width: 0; width: 100%; user-select: text; }
+.field::placeholder { color: #6a6180; opacity: 1; }
+.problem { background: var(--ink); color: var(--paper); border-radius: 8px; padding: 10px 14px; user-select: text; }
+
+/* Source deck: the lists */
+.tools { display: flex; gap: 18px; align-items: center; margin-bottom: 10px; }
+.tools .field { max-width: 300px; }
+.rows { list-style: none; flex: 1; min-height: 0; overflow-y: auto; margin: 0 -14px; padding: 2px 4px; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
+.row { position: relative; border-radius: 9px; overflow: hidden; }
+.row > label { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 9px 12px; cursor: pointer; }
+.row > label:hover { background: color-mix(in srgb, var(--deep) 45%, transparent); }
+.row .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .by { font-weight: 400; }
+.row .count { font-variant-numeric: tabular-nums; }
+.row.liked .name { font-size: 19px; }
+.row .bar { position: absolute; inset: 0; background: var(--deep); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.row input {
+  appearance: none; width: 20px; height: 20px; margin: 0; border: 2px solid var(--ink); border-radius: 5px; cursor: pointer;
+  display: grid; place-content: center;
+}
+.row input:checked { background: var(--ink); }
+.row input:checked::after { content: ''; width: 5px; height: 10px; border: solid var(--paper); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+.busy .row > label, .busy .row input { cursor: default; }
+.busy .row:not(.picked) { opacity: .4; }
+.row details { position: relative; padding: 0 12px 12px 46px; }
+.row summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+.missed { list-style: none; margin: 8px 0; user-select: text; }
+.missed li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+.missed span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addlink { display: flex; gap: 10px; align-items: center; padding: 14px 0 18px; flex-wrap: wrap; }
+.addlink .field { flex: 1; min-width: 180px; }
+.addlink .primary { padding: 9px 18px; font-size: 15px; border-radius: 8px; }
+.addlink .problem { flex-basis: 100%; }
+.note { padding: 20px 0; }
+
+/* Destination deck */
+.plan { display: flex; flex-direction: column; gap: 18px; overflow-y: auto; padding: 4px 4px 24px; margin: -4px; }
+.plan h2, .login h2 { font: 700 27px/1.15 Anybody, sans-serif; font-stretch: 90%; }
+.plan p { max-width: 42ch; }
+.plan > .link { align-self: flex-start; }
+.past { border-top: 2px solid var(--deep); padding-top: 16px; }
+.past h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.past ul { list-style: none; }
+.past li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 6px 0; }
+.past b { font-weight: 600; overflow-wrap: anywhere; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+legend { padding: 0 0 8px; }
+fieldset label { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; width: fit-content; }
+fieldset input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.family { border-left: 4px solid var(--ink); padding-left: 12px; margin-bottom: 16px; max-width: 62ch; }
+.plan .family { margin: 0; }
+.meter { height: 12px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.meter div { height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(var(--p, 0)); }
+
+/* Login */
+.login { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; padding: 4px 4px 24px; margin: -4px; max-width: 520px; }
+.login ol { padding-left: 22px; display: grid; gap: 12px; }
+.login code { font: 600 14px/1.4 Instrument, sans-serif; user-select: all; overflow-wrap: anywhere; }
+.login form { display: grid; gap: 12px; justify-items: start; }
+.login form.addlink { display: flex; padding: 0; }
+.login > .link { align-self: flex-start; }
+.login hr { width: 100%; border: 0; border-top: 2px solid var(--deep); margin: 8px 0 0; }
+.login summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+.login details > * + * { margin-top: 12px; }
+
+/* The fader: its knob always sits right under the seam between the decks */
+footer { position: relative; height: 84px; background: var(--ink); color: var(--paper); }
+#hint { position: absolute; left: 32px; top: 0; bottom: 0; width: calc(37% - 70px); display: flex; align-items: center; }
+#fader {
+  appearance: none; position: absolute; left: calc(37% - var(--knob) / 2); width: calc(26% + var(--knob)); top: 0; height: 100%; margin: 0;
+  background: none; cursor: grab;
+}
+#fader:active { cursor: grabbing; }
+#fader:disabled { cursor: default; opacity: .5; }
+#fader:focus-visible { outline-color: var(--paper); outline-offset: -8px; border-radius: 14px; }
+#fader::-webkit-slider-runnable-track {
+  height: 52px; display: flex; align-items: center;
+  background:
+    linear-gradient(90deg, var(--lilac), var(--mint)) center / calc(100% - var(--knob)) 6px no-repeat,
+    repeating-linear-gradient(90deg, #6d6189 0 2px, transparent 2px calc((100% - 2px) / 10)) center / calc(100% - var(--knob)) 30px no-repeat;
+}
+#fader::-webkit-slider-thumb {
+  appearance: none; width: var(--knob); height: 52px; border-radius: 6px;
+  background: linear-gradient(90deg, transparent calc(50% - 1.5px), var(--ink) 0 calc(50% + 1.5px), transparent 0), var(--paper);
+}
+#live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }

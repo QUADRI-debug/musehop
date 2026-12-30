@@ -1,0 +1,36 @@
+{
+  "name": "musehop",
+  "productName": "Musehop",
+  "version": "1.0.0",
+  "description": "Copy favourite songs and playlists between Deezer and Spotify",
+  "author": "Musehop",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "test": "node --test test/*.test.js",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "local.musehop",
+    "files": [
+      "src/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "Musehop.exe"
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "MIT"
+}

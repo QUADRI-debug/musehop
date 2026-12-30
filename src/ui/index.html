@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'">
+  <meta name="viewport" content="width=device-width">
+  <title>Musehop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="decks">
+    <section class="deck deezer" id="deezer" aria-labelledby="deezer-name">
+      <header><h1 id="deezer-name">Deezer</h1><div class="account"></div></header>
+      <div class="body"></div>
+    </section>
+    <section class="deck spotify" id="spotify" aria-labelledby="spotify-name">
+      <header><h1 id="spotify-name">Spotify</h1><div class="account"></div></header>
+      <div class="body"></div>
+    </section>
+  </main>
+  <footer>
+    <p id="hint"></p>
+    <input id="fader" type="range" min="0" max="100" step="any" value="100" aria-label="Copy direction">
+  </footer>
+  <div id="live" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
